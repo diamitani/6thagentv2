@@ -18,6 +18,7 @@ When a heartbeat fires, Paperclip:
 
 | Adapter | Type Key | Description |
 |---------|----------|-------------|
+| [PAL Agent (Cloudflare)](/adapters/pal-cloudflare) | `pal_cloudflare` | **Default backend.** Sends heartbeats to a PAL runtime (Cloudflare Agents SDK + Supabase + R2, BYOK or prepaid credits) built from `agent.yaml` with `infra/pal-backend` |
 | [Claude Code](/adapters/claude-local) | `claude_local` | Runs Claude Code CLI locally, with a native ACP engine when available |
 | [Codex](/adapters/codex-local) | `codex_local` | Runs OpenAI Codex CLI locally, with a native ACP engine when available |
 | [Gemini CLI](/adapters/gemini-local) | `gemini_local` | Runs Gemini CLI locally (experimental — adapter package exists, not yet in stable type enum) |

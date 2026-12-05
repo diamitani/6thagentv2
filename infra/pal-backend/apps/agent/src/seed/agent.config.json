@@ -1,0 +1,17 @@
+{
+  "slug": "pal-agent",
+  "name": "PAL Agent",
+  "description": "Template placeholder. Run `create-agent --from agent.yaml` to replace these seeds.",
+  "persona": { "system_prompt": "You are a helpful PAL agent. Follow the run manifest, use skills when they fit, cite knowledge you used, and never take external actions without approval.", "greeting": "Hi! What should we work on?" },
+  "model": { "default": "gpt-4.1-mini", "temperature": 0.3, "max_steps": 8 },
+  "pal": { "required_inputs": [], "defaults": {} },
+  "composio": { "toolkits": [], "user_id_prefix": "pal" },
+  "approvals": { "default": "require_approval", "rules": [ { "match": "*_GET_*", "action": "allow" }, { "match": "*_LIST_*", "action": "allow" }, { "match": "*_SEARCH_*", "action": "allow" } ] },
+  "billing": {
+    "currency": "usd",
+    "byok_discount_pct": 50,
+    "credits": { "enabled": true, "max_run_cents": 50, "price_per_mtok_cents": { "input": 60, "output": 240 }, "model": "openai/gpt-4.1-mini" },
+    "tiers": [ { "id": "solo", "name": "Solo", "seats_max": 1, "price_monthly": 29 } ]
+  },
+  "schedules": []
+}

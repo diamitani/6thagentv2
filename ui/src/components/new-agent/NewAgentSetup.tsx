@@ -130,7 +130,7 @@ function Setup({
   const chooseProvider = multiProvider || brandType === "hermes_local";
   const hasCredentialField =
     chooseProvider || Boolean(SETUP_CREDENTIAL_KEYS[adapterType]);
-  const showModel = !["cursor_cloud", "hermes_gateway"].includes(adapterType);
+  const showModel = !["cursor_cloud", "hermes_gateway", "pal_cloudflare"].includes(adapterType);
   const [gatewayUrl, setGatewayUrl] = useState("");
   const [kimiModel, setKimiModel] = useState("");
   const [kimiBaseUrl, setKimiBaseUrl] = useState("");
@@ -367,6 +367,7 @@ function Setup({
         ...(branch.trim() ? { repoStartingRef: branch.trim() } : {}),
       });
     if (adapterType === "hermes_gateway") config.apiBaseUrl = gatewayUrl.trim();
+    if (adapterType === "pal_cloudflare") config.agentUrl = gatewayUrl.trim();
     if (usingKimiApi) {
       // --model overrides Kimi's environment-defined model. Let KIMI_MODEL_NAME win.
       delete config.model;
@@ -392,7 +393,7 @@ function Setup({
     )
       throw new Error("Enter a GitHub repository URL.");
     if (
-      ["cursor_cloud", "hermes_gateway"].includes(adapterType) &&
+      ["cursor_cloud", "hermes_gateway", "pal_cloudflare"].includes(adapterType) &&
       !apiKey.trim() &&
       !selectedBinding
     )
@@ -407,6 +408,14 @@ function Setup({
         if (!["https:", "http:"].includes(url.protocol)) throw new Error();
       } catch {
         throw new Error("Enter the Hermes API base URL.");
+      }
+    }
+    if (adapterType === "pal_cloudflare") {
+      try {
+        const url = new URL(gatewayUrl.trim());
+        if (!["https:", "http:"].includes(url.protocol)) throw new Error();
+      } catch {
+        throw new Error("Enter the PAL agent runtime URL.");
       }
     }
     if (usingKimiApi && !kimiModel.trim())
@@ -616,6 +625,8 @@ function Setup({
       ? "Cursor Cloud"
       : adapterType === "hermes_gateway"
         ? "Hermes Gateway"
+        : adapterType === "pal_cloudflare"
+          ? "PAL runtime (Cloudflare)"
         : confirmationEnvironment
           ? environmentDisplayLabel(confirmationEnvironment)
           : "Local machine";
@@ -980,6 +991,7 @@ function Setup({
                                         : [
                                               "cursor_cloud",
                                               "hermes_gateway",
+                                              "pal_cloudflare",
                                             ].includes(adapterType)
                                           ? "Required"
                                           : "Optional if already configured"
@@ -1045,6 +1057,19 @@ function Setup({
                                 resetTest();
                               }}
                               placeholder="https://hermes.example.com"
+                            />
+                          </Field>
+                        )}
+                        {adapterType === "pal_cloudflare" && (
+                          <Field label="PAL agent runtime URL">
+                            <Input
+                              aria-label="PAL agent runtime URL"
+                              value={gatewayUrl}
+                              onChange={(event) => {
+                                setGatewayUrl(event.target.value);
+                                resetTest();
+                              }}
+                              placeholder="https://my-agent-agent.example.workers.dev"
                             />
                           </Field>
                         )}
@@ -1121,7 +1146,7 @@ function Setup({
                           </div>
                         )}
                       </section>
-                      {!["cursor_cloud", "hermes_gateway"].includes(
+                      {!["cursor_cloud", "hermes_gateway", "pal_cloudflare"].includes(
                         adapterType,
                       ) && (
                         <section className="space-y-5">

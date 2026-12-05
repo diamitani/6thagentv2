@@ -132,6 +132,11 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     description: "Managed remote Cursor agent",
     icon: MousePointer2,
   },
+  pal_cloudflare: {
+    label: "PAL Agent (Cloudflare)",
+    description: "Default backend: Cloudflare Agents runtime, Supabase, R2, BYOK or prepaid credits",
+    icon: Sparkles,
+  },
   openclaw_gateway: {
     label: "OpenClaw Gateway",
     description: "External gateway adapter",

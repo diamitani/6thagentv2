@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --line: #e4e7ec;
+  --fg: #111827;
+  --muted: #667085;
+  --brand: #0f766e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --line: #232c38;
+    --fg: #e6edf3;
+    --muted: #8b98a8;
+    --brand: #2dd4bf;
+  }
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+}
+body { background: var(--bg); color: var(--fg); }
+.card { @apply rounded-xl border border-line bg-panel p-5; }
+.btn { @apply inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm; }
+.input { @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand; }
+.label { @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

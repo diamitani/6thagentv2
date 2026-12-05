@@ -1,0 +1,10 @@
+{
+  "slug": "pal-agent",
+  "name": "PAL Agent",
+  "description": "Template placeholder. Run create-agent --from agent.yaml.",
+  "greeting": "Hi! What should we work on?",
+  "byok_discount_pct": 50,
+  "tiers": [{ "id": "solo", "name": "Solo", "seats_max": 1, "price_monthly": 29 }],
+  "credits_enabled": true,
+  "composio_toolkits": []
+}
