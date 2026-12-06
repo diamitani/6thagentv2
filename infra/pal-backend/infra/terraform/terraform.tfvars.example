@@ -1,0 +1,12 @@
+# Copy to secrets.auto.tfvars (git-ignored) OR export TF_VAR_<name>. Never commit real values.
+agent_slug               = "my-agent"
+cloudflare_account_id    = "<cloudflare account id>"
+workers_dev_subdomain    = "<your workers.dev subdomain>"
+supabase_organization_id = "<supabase org id>"
+vercel_team_id           = "<vercel team id or remove>"
+# github_repo            = "diamitani/my-agent"
+studio_admin_emails      = "you@example.com"
+
+# Secrets — prefer env vars:
+#   export TF_VAR_cloudflare_api_token=...  TF_VAR_supabase_access_token=...  TF_VAR_vercel_api_token=...
+#   export TF_VAR_composio_api_key=...      TF_VAR_credits_provider_api_key=...   (optional)

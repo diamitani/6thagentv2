@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The pal-agent names below are rewritten to your agent slug by create-agent. One Durable Object (PalAgent) per workspace.
+  "name": "pal-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "PalAgent", "class_name": "PalAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PalAgent"] }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "pal-agent-files" }],
+  "vars": {
+    "AGENT_SLUG": "pal-agent",
+    "ALLOWED_ORIGINS": "http://localhost:3000",
+    "SUPABASE_URL": "",
+    "DEFAULT_MODEL": "gpt-4.1-mini",
+    "CREDITS_BASE_URL": "https://openrouter.ai/api/v1"
+  }
+  // Secrets (never committed; set by Terraform or scripts/create-agent.sh via `wrangler secret put`):
+  //   AGENT_SHARED_SECRET      studio -> worker auth + signed file URLs
+  //   AGENT_ENCRYPTION_KEY     32-byte base64, encrypts BYOK keys at rest in each DO
+  //   SUPABASE_SERVICE_ROLE_KEY credit ledger + license checks (server-side only)
+  //   COMPOSIO_API_KEY         tool execution (per-workspace Composio user ids)
+  //   CREDITS_PROVIDER_API_KEY optional; only used for workspaces with prepaid credits
+}

@@ -60,6 +60,13 @@ import {
 } from "@paperclipai/adapter-cursor-cloud/server";
 import { agentConfigurationDoc as cursorCloudAgentConfigurationDoc } from "@paperclipai/adapter-cursor-cloud";
 import {
+  execute as palCloudflareExecute,
+  getConfigSchema as getPalCloudflareConfigSchema,
+  sessionCodec as palCloudflareSessionCodec,
+  testEnvironment as palCloudflareTestEnvironment,
+} from "@paperclipai/adapter-pal-cloudflare/server";
+import { agentConfigurationDoc as palCloudflareAgentConfigurationDoc } from "@paperclipai/adapter-pal-cloudflare";
+import {
   execute as geminiExecute,
   listGeminiSkills,
   syncGeminiSkills,
@@ -717,6 +724,21 @@ const cursorCloudAdapter: ServerAdapterModule = {
   getConfigSchema: getCursorCloudConfigSchema,
 };
 
+// Default agent backend: PAL runtime on Cloudflare Agents SDK (+ Supabase, R2, BYOK/credits).
+// See infra/pal-backend/README.md.
+const palCloudflareAdapter: ServerAdapterModule = {
+  type: "pal_cloudflare",
+  runtimeToolDelivery: "invocation_context",
+  execute: palCloudflareExecute,
+  testEnvironment: palCloudflareTestEnvironment,
+  sessionCodec: palCloudflareSessionCodec,
+  models: [],
+  supportsLocalAgentJwt: false,
+  requiresMaterializedRuntimeSkills: false,
+  agentConfigurationDoc: palCloudflareAgentConfigurationDoc,
+  getConfigSchema: getPalCloudflareConfigSchema,
+};
+
 const geminiLocalAdapter: ServerAdapterModule = {
   type: "gemini_local",
   runtimeToolDelivery: "environment",
@@ -881,6 +903,7 @@ function registerBuiltInAdapters() {
     openCodeLocalAdapter,
     piLocalAdapter,
     cursorCloudAdapter,
+    palCloudflareAdapter,
     cursorLocalAdapter,
     geminiLocalAdapter,
     grokLocalAdapter,

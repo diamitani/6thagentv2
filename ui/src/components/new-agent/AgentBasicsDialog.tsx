@@ -7,7 +7,10 @@ import { ArrowLeft, ArrowRight, Check, ChevronRight } from "lucide-react";
 import { adaptersApi } from "@/api/adapters";
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { useCloudInstance } from "@/hooks/useCloudInstance";
-import { isNewAgentAdapterAllowed } from "@/lib/new-agent-adapters";
+import {
+  DEFAULT_NEW_AGENT_ADAPTER,
+  isNewAgentAdapterAllowed,
+} from "@/lib/new-agent-adapters";
 import { queryKeys } from "@/lib/queryKeys";
 import { getAdapterDisplay } from "@/adapters/adapter-display-registry";
 import { cn } from "@/lib/utils";
@@ -109,7 +112,9 @@ export function AgentBasicsDialog({
     retry: false,
   });
   const [name, setName] = useState("");
-  const [adapterType, setAdapterType] = useState(initialAdapter);
+  const [adapterType, setAdapterType] = useState(
+    initialAdapter || DEFAULT_NEW_AGENT_ADAPTER,
+  );
   const [runnerProvider, setRunnerProvider] = useState("codex");
   const [step, setStep] = useState<"name" | "adapter">("name");
   const {
@@ -131,6 +136,10 @@ export function AgentBasicsDialog({
       }) &&
       !["process", "http"].includes(adapter.type) &&
       !getAdapterDisplay(adapter.type).comingSoon,
+  ).sort(
+    (a, b) =>
+      Number(b.type === DEFAULT_NEW_AGENT_ADAPTER) -
+      Number(a.type === DEFAULT_NEW_AGENT_ADAPTER),
   );
   const validAdapter = choices.some((adapter) => adapter.type === adapterType);
   return (

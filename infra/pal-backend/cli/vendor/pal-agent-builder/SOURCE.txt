@@ -1,0 +1,2 @@
+Vendored from https://github.com/diamitani/pal-agent-builder (generator.js) at commit:
+0aa01fed6d15ee03f8a40ad0bf4f480305a6d27f 2026-08-12

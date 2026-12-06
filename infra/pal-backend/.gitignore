@@ -1,0 +1,24 @@
+node_modules/
+.next/
+.wrangler/
+.vercel/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+# Terraform: state and secrets never committed (agent.auto.tfvars holds only the slug)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+!agent.auto.tfvars
+secrets.auto.tfvars
+crash.log
+# generated secrets / outputs from scripts
+.secrets/
+.agent-outputs.json
+# local example output
+/artis-faq/

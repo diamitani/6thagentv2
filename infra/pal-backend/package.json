@@ -1,0 +1,23 @@
+{
+  "name": "pal-agent-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Default agent backend: PAL manifest -> Vercel studio + Cloudflare Agents runtime + Supabase + R2.",
+  "type": "module",
+  "bin": {
+    "create-agent": "cli/bin/create-agent.mjs"
+  },
+  "scripts": {
+    "create-agent": "node cli/bin/create-agent.mjs",
+    "test": "node --test cli/test/*.test.mjs",
+    "typecheck": "npm --prefix apps/agent run typecheck && npm --prefix apps/studio run typecheck",
+    "build": "npm --prefix apps/agent run build && npm --prefix apps/studio run build",
+    "validate:terraform": "terraform -chdir=infra/terraform init -backend=false -input=false && terraform -chdir=infra/terraform validate"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  }
+}
