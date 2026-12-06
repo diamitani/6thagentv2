@@ -124,3 +124,9 @@ No fronted spend (402 without BYOK or paid balance) · secrets only via env/stdi
 git-ignored `.secrets/` · PAL secret redaction on every intake artifact and ingested text · side-effecting
 Composio calls queued and executed only with the exact reviewed args · `*_DELETE_*` deniable per agent ·
 seat cap enforced in SQL · signed URLs expire (≤1 h) and check the license · admin-only writes in Studio.
+
+## Backend skill agent
+
+Agent creation on this backend uses the `pal-agent-setup` skill, vendored at `skills/pal-agent-setup/` and
+pinned in `pal-agent-setup-skill.lock.json` (refresh with `scripts/sync-pal-agent-setup-skill.sh`). See
+`docs/adapters/pal-cloudflare.md#backend-skill-agent-pal-agent-setup`.

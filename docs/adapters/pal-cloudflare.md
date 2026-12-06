@@ -34,6 +34,33 @@ Paperclip agent (adapterType: pal_cloudflare, agentUrl, PAL_AGENT_SHARED_SECRET)
 | `promptTemplate` | string | No | Heartbeat prompt template |
 | `timeoutSec` | number | No | Request timeout (default 300) |
 
+## Backend skill agent (`pal-agent-setup`)
+
+When `pal_cloudflare` is the backend, the agent-creation flow is driven by the **pal-agent-setup** skill
+(source: private repo `diamitani/pal-agent-setup-skill`, vendored here at `skills/pal-agent-setup/`).
+It takes prompts, files and links, writes and validates an `agent.yaml`, and generates the agent with the
+PAL template (never provisioning without explicit approval).
+
+- **Default attach.** `skills/` is auto-imported into every company library
+  (key `paperclipai/paperclip/pal-agent-setup`). Any agent created with `adapterType: "pal_cloudflare"`
+  gets that key in `paperclipSkillSync.desiredSkills`. For CEOs it is added next to the core skills
+  (`defaultRoleSkillSelections` in `server/src/routes/agents.ts`). Other adapters are unchanged.
+  `paperclip-create-agent` step 6 points to it for this adapter.
+- **Skills UI.** The adapter implements `listSkills` / `syncSkills` (ephemeral mode), so the skills panel works.
+- **Runtime delivery.** Before a run, desired skills are pushed to the worker (`POST /api/skills`) so the
+  runtime agent can `load_skill` them. `SKILL.md` and `references/*.md` are folded into one body
+  (60,000 chars max, 20,000 per reference). Pushes happen once per content hash (`skillsHash` in session
+  params), emit `pal.skills_synced` / `pal.skills_sync_failed`, and a failed push never blocks the run.
+  Paperclip control-plane skills (`paperclip`, `paperclip-board`, `paperclip-create-agent`,
+  `paperclip-converting-plans-to-tasks`, `para-memory-files`, `first-task`, `slack`, `agentmail`) are not pushed.
+  Note: a push re-enables a skill an admin disabled in the runtime when its content changes.
+- **Updating the vendored copy.** `scripts/sync-pal-agent-setup-skill.sh [version]` downloads the release
+  asset with `gh`, verifies its SHA-256 and rewrites `infra/pal-backend/pal-agent-setup-skill.lock.json`.
+  Requires `gh auth login` with access to the private repo.
+- **Manual attach.** Add `paperclipai/paperclip/pal-agent-setup` to any agent's desired skills.
+- **Licence.** The skill is all-rights-reserved (Patrick Diamitani); confirm before publishing this repo
+  publicly with the vendored copy.
+
 ## Billing (never fronted)
 
 - **BYOK**: the customer saves their own model key in the studio. It is stored AES-GCM encrypted in

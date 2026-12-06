@@ -103,7 +103,7 @@ curl -sS "$PAPERCLIP_API_URL/llms/agent-icons.txt" \
 - role / title / name
 - icon (required in practice; pick from `/llms/agent-icons.txt`)
 - reporting line (`reportsTo`)
-- adapter type
+- adapter type. `pal_cloudflare` is the default agent backend: use the `pal-agent-setup` skill (`paperclipai/paperclip/pal-agent-setup`) to turn the role into an `agent.yaml`, validate it, and scaffold the PAL runtime; the new agent's `adapterConfig` then needs `agentUrl`, `env.PAL_AGENT_SHARED_SECRET` (secret ref) and, optionally, `palManifestPath`. Agents on `pal_cloudflare` get `pal-agent-setup` in `desiredSkills` automatically
 - `desiredSkills` from the company skill library when this role needs installed skills on day one
 - if any `desiredSkills` or adapter settings expand browser access, external-system reach, filesystem scope, or secret-handling capability, justify each one in the hire comment
 - adapter and runtime config aligned to this environment

@@ -13,10 +13,12 @@ import {
   palFetch,
   readPalManifest,
   syncPalManifest,
+  syncPalSkills,
   type PalChatResult,
   type PalClientOptions,
   type PalRunDetail,
 } from "./client.js";
+import { collectPalSkills } from "./skills.js";
 
 export function readSecret(env: unknown, key: string): string {
   const entry = parseObject(env)[key];
@@ -72,6 +74,20 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     }
   }
 
+  // Company skills assigned to this agent (incl. the default pal-agent-setup backend skill) -> runtime skills.
+  let skillsHash = asString(previous.skillsHash, "");
+  try {
+    const collected = await collectPalSkills(config);
+    if (collected.skills.length && collected.hash !== skillsHash) {
+      const accepted = await syncPalSkills(client, collected.skills);
+      if (accepted === collected.skills.length) skillsHash = collected.hash;
+      await emit(ctx, { type: "pal.skills_synced", hash: collected.hash, delivered: accepted, total: collected.skills.length, skipped: collected.skipped });
+    }
+  } catch (e) {
+    // Skill delivery is best-effort: a failed push must not block the run.
+    await emit(ctx, { type: "pal.skills_sync_failed", message: (e as Error).message });
+  }
+
   // Prompt: Paperclip wake/task context + the heartbeat template.
   const templateData = { agentId: agent.id, companyId: agent.companyId, runId, company: { id: agent.companyId }, agent, run: { id: runId, source: "on_demand" }, context };
   const { taskContextNote, wakePrompt } = selectPaperclipPromptSections(context, { resumedSession: Boolean(previous.lastRunId), includeCommunicationGuidance: false });
@@ -104,7 +120,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const inputTokens = Number(run.input_tokens ?? 0) || 0;
   const outputTokens = Number(run.output_tokens ?? 0) || 0;
   const costCents = Number(run.cost_cents ?? 0) || 0;
-  const sessionParams = { workspaceId, manifestHash: manifestHash || null, lastRunId: result.runId };
+  const sessionParams = { workspaceId, manifestHash: manifestHash || null, skillsHash: skillsHash || null, lastRunId: result.runId };
   const common: Partial<AdapterExecutionResult> = {
     usage: { inputTokens, outputTokens },
     usageBasis: "per_run",

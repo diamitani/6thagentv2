@@ -95,6 +95,7 @@ import {
 } from "../services/index.js";
 import { badRequest, conflict, forbidden, HttpError, notFound, unprocessable } from "../errors.js";
 import { ONBOARDING_FIRST_TASK_SKILL_KEY, PAPERCLIP_CORE_SKILL_KEYS } from "../services/company-skills.js";
+import { PAL_BACKEND_SKILL_KEY } from "@paperclipai/adapter-pal-cloudflare";
 import { createRunSecretRedactionRegistry } from "../services/run-secret-redaction.js";
 import { assertAuthenticated, assertBoard, assertCompanyAccess, assertInstanceAdmin, buildActorSecretContext, getAccessibleResource, getActorInfo, hasCompanyAccess } from "./authz.js";
 import { runAdapterLoginStartSpine } from "./adapter-login-route-spine.js";
@@ -2956,12 +2957,19 @@ export function agentRoutes(
     adapterType: string,
     boardOnboardingFirstAgent = false,
   ): AgentDesiredSkillEntry[] | undefined {
-    if (role !== "ceo" && !boardOnboardingFirstAgent) return undefined;
+    // The default PAL backend (pal_cloudflare) attaches its backend skill agent, pal-agent-setup, to every
+    // agent created on it, whatever the role. It is delivered to the PAL runtime and is the guide for
+    // building further PAL agents. Other adapters are unaffected.
+    const palBackendKeys = adapterType === "pal_cloudflare" ? [PAL_BACKEND_SKILL_KEY] : [];
+    if (role !== "ceo" && !boardOnboardingFirstAgent && palBackendKeys.length === 0) return undefined;
     const adapter = findActiveServerAdapter(adapterType);
     if (!adapter?.listSkills && !adapter?.syncSkills) return undefined;
-    const keys = boardOnboardingFirstAgent
-      ? [...PAPERCLIP_CORE_SKILL_KEYS, ONBOARDING_FIRST_TASK_SKILL_KEY]
-      : PAPERCLIP_CORE_SKILL_KEYS;
+    const roleKeys: readonly string[] = role !== "ceo" && !boardOnboardingFirstAgent
+      ? []
+      : boardOnboardingFirstAgent
+        ? [...PAPERCLIP_CORE_SKILL_KEYS, ONBOARDING_FIRST_TASK_SKILL_KEY]
+        : PAPERCLIP_CORE_SKILL_KEYS;
+    const keys = [...roleKeys, ...palBackendKeys];
     return keys
       .filter((key) => adapterType !== "paperclip_runner" || key !== PAPERCLIP_OPERATIONAL_SKILL_KEY)
       .map((key) => ({ key, versionId: null }));

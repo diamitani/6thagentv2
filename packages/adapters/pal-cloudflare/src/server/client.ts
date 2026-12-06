@@ -97,3 +97,16 @@ export async function syncPalManifest(opts: PalClientOptions, bundle: PalManifes
   }
   return { instructionsVersion, skills: n };
 }
+
+/** Pushes company skills (already collected) to the runtime. Returns how many were accepted. */
+export async function syncPalSkills(opts: PalClientOptions, skills: Array<{ slug: string; name: string; description: string; body: string }>): Promise<number> {
+  let n = 0;
+  for (const s of skills) {
+    const r = await palFetch(opts, "/skills", {
+      method: "POST",
+      body: JSON.stringify({ slug: s.slug, name: s.name, description: s.description, category: "paperclip", toolkits: [], body: s.body, skill_md: s.body }),
+    });
+    if (r.status < 400) n++;
+  }
+  return n;
+}

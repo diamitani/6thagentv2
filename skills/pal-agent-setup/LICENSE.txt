@@ -1,0 +1,6 @@
+Copyright (c) 2026 Patrick Diamitani. All rights reserved.
+
+This skill pack is private. You may install and use it only if Patrick Diamitani (or Salesgency) has given you
+access. No redistribution or sublicensing without written permission.
+
+Vendored: vendor/pal-agent-builder/generator.cjs from https://github.com/diamitani/pal-agent-builder (same owner).

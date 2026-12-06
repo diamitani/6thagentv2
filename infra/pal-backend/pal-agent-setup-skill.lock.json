@@ -1,0 +1,9 @@
+{
+  "skill": "pal-agent-setup",
+  "source": "https://github.com/diamitani/pal-agent-setup-skill",
+  "release": "v0.1.0",
+  "asset": "pal-agent-setup-skill-0.1.0.zip",
+  "sha256": "ce348734401a849b1f998073e4b602fd1a753b7238e491ba4596f34ba87e0868",
+  "vendoredTo": "skills/pal-agent-setup",
+  "bundledSkillKey": "paperclipai/paperclip/pal-agent-setup"
+}
