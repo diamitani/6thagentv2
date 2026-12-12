@@ -1277,6 +1277,25 @@ describe.sequential("agent skill routes", () => {
     expect(mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync).toBeUndefined();
   });
 
+  it.each(["agents", "agent-hires"])("attaches the pal-agent-setup backend skill to every agent on the default pal_cloudflare backend via %s", async (route) => {
+    const res = await request(await createApp(createDb(route === "agent-hires")))
+      .post(`/api/companies/company-1/${route}`)
+      .send({ name: "Pal", role: "general", adapterType: "pal_cloudflare" });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    const sync = mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync;
+    expect(sync.desiredSkills).toEqual(["paperclipai/paperclip/pal-agent-setup"]);
+  });
+
+  it.each(["agents", "agent-hires"])("adds pal-agent-setup next to the core skills for a pal_cloudflare CEO via %s", async (route) => {
+    const res = await request(await createApp(createDb(route === "agent-hires")))
+      .post(`/api/companies/company-1/${route}`)
+      .send({ name: "CEO", role: "ceo", adapterType: "pal_cloudflare" });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    const desired = mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync.desiredSkills;
+    expect(desired).toEqual(expect.arrayContaining(["paperclipai/paperclip/pal-agent-setup", "paperclipai/paperclip/paperclip", "paperclipai/paperclip/paperclip-create-agent"]));
+    expect(desired).toHaveLength(6);
+  });
+
   it.each(["agents", "agent-hires"])("does not assign first-task to ordinary CEOs via %s", async (route) => {
     const res = await request(await createApp())
       .post(`/api/companies/company-1/${route}`)

@@ -62,6 +62,8 @@ import { agentConfigurationDoc as cursorCloudAgentConfigurationDoc } from "@pape
 import {
   execute as palCloudflareExecute,
   getConfigSchema as getPalCloudflareConfigSchema,
+  listPalCloudflareSkills,
+  syncPalCloudflareSkills,
   sessionCodec as palCloudflareSessionCodec,
   testEnvironment as palCloudflareTestEnvironment,
 } from "@paperclipai/adapter-pal-cloudflare/server";
@@ -733,6 +735,8 @@ const palCloudflareAdapter: ServerAdapterModule = {
   testEnvironment: palCloudflareTestEnvironment,
   sessionCodec: palCloudflareSessionCodec,
   models: [],
+  listSkills: listPalCloudflareSkills,
+  syncSkills: syncPalCloudflareSkills,
   supportsLocalAgentJwt: false,
   requiresMaterializedRuntimeSkills: false,
   agentConfigurationDoc: palCloudflareAgentConfigurationDoc,

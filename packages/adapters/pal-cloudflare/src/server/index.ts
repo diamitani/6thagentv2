@@ -3,8 +3,10 @@ import { agentConfigurationDoc, models, type } from "../index.js";
 import { execute } from "./execute.js";
 import { testEnvironment } from "./test.js";
 import { sessionCodec } from "./session.js";
+import { listPalCloudflareSkills, syncPalCloudflareSkills, collectPalSkills, isPalDeliverableSkill } from "./skills.js";
 
 export { execute, testEnvironment, sessionCodec };
+export { listPalCloudflareSkills, syncPalCloudflareSkills, collectPalSkills, isPalDeliverableSkill };
 export { readPalManifest, syncPalManifest } from "./client.js";
 
 export function getConfigSchema(): AdapterConfigSchema {
@@ -28,6 +30,8 @@ export function createServerAdapter(): ServerAdapterModule {
     models,
     agentConfigurationDoc,
     supportsLocalAgentJwt: false,
+    listSkills: listPalCloudflareSkills,
+    syncSkills: syncPalCloudflareSkills,
     getConfigSchema,
   } as ServerAdapterModule;
 }

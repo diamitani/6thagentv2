@@ -33,4 +33,10 @@ Notes:
   result lists pending approval ids. Nothing executes until a human approves in the studio.
 `;
 
+/**
+ * The backend skill agent for the default PAL backend (source: github.com/diamitani/pal-agent-setup-skill,
+ * vendored at repo-root skills/pal-agent-setup). Attached by default to every new pal_cloudflare agent.
+ */
+export const PAL_BACKEND_SKILL_KEY = "paperclipai/paperclip/pal-agent-setup";
+
 export { createServerAdapter } from "./server/index.js";

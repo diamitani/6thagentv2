@@ -1,0 +1,34 @@
+# Smallest useful example: a read-only FAQ agent over one file and one link. BYOK only.
+project_id: artispreneur
+agent_slug: artis-faq
+requester:
+  name: Patrick Diamitani
+  role: founder
+  goal_statement: I want an agent that answers artist questions about Artispreneur from our docs.
+  approver: Patrick Diamitani
+classification:
+  category: support
+  type: read-only
+  risk_class: low
+  data_sensitivity: public
+  autonomy_level: autonomous
+job:
+  trigger: chat
+  success_metric: Answers cite a source and stay on-topic.
+  non_goals: [Do not give legal or tax advice]
+file_gathering:
+  files:
+    - { ref: ./knowledge/faq.md, sensitivity: public, requires_approval: false }
+  knowledge_sources: [https://artispreneur.com]
+tools_needed: []
+oauth_credentials: { entries: [], no_secrets_acknowledged: true }
+approval_gates: { always_gate: [], approver: Patrick Diamitani, auto_approved_actions: [] }
+deploy: { target: cloud, retention: session }
+backend:
+  name: Artis FAQ
+  persona:
+    system_prompt: You answer questions about Artispreneur using only the knowledge base. Cite the source title. If unsure, say so.
+  billing:
+    byok_discount_pct: 0
+    credits: { enabled: false }
+    tiers: [{ id: free, name: Free, seats_max: 1, price_monthly: 0 }]
