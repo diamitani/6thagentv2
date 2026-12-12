@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Refresh the vendored pal-agent-setup skill (skills/pal-agent-setup) from its GitHub release.
-#   scripts/sync-pal-agent-setup-skill.sh [--version 0.1.0]
+#   scripts/sync-pal-agent-setup-skill.sh [--version 0.1.1]
 # The source repo is private: uses your own `gh auth login`. Verifies the release's SHA256SUMS, replaces
 # skills/pal-agent-setup and rewrites infra/pal-backend/pal-agent-setup-skill.lock.json. Commit the result.
 set -euo pipefail

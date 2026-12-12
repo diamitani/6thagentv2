@@ -58,8 +58,8 @@ PAL template (never provisioning without explicit approval).
   asset with `gh`, verifies its SHA-256 and rewrites `infra/pal-backend/pal-agent-setup-skill.lock.json`.
   Requires `gh auth login` with access to the private repo.
 - **Manual attach.** Add `paperclipai/paperclip/pal-agent-setup` to any agent's desired skills.
-- **Licence.** The skill is all-rights-reserved (Patrick Diamitani); confirm before publishing this repo
-  publicly with the vendored copy.
+- **Licence.** The skill is MIT (Copyright (c) 2026 Patrick Diamitani), vendored from
+  `diamitani/pal-agent-setup-skill` v0.1.1.
 
 ## Billing (never fronted)
 

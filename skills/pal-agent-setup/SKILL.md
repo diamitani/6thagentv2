@@ -6,10 +6,10 @@ description: >-
   credits) from a prompt, files and links. Interviews for the PAL intake, writes and validates agent.yaml,
   scaffolds with create-agent, provisions only when the owner approves, verifies (no-key 402, approval
   gate), and hands back the URLs. Also the backend skill agent for 6th Agent.
-license: Proprietary (c) 2026 Patrick Diamitani. All rights reserved.
+license: MIT
 compatibility: Needs git, Node >= 18.17 and read access to github.com/diamitani/pal-agent-template (private). Provisioning also needs the owner's own Cloudflare, Supabase and Vercel tokens in env vars.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   source: https://github.com/diamitani/pal-agent-setup-skill
   template: https://github.com/diamitani/pal-agent-template
 ---
