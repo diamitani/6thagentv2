@@ -735,4 +735,11 @@ export const queryKeys = {
   adapters: {
     all: ["adapters"] as const,
   },
+  harnessCapture: {
+    dashboard: (companyId: string) => ["harness-capture", companyId] as const,
+    conversations: (companyId: string, filter: string) => ["harness-capture", companyId, "conversations", filter] as const,
+    conversation: (companyId: string, conversationId: string) => ["harness-capture", companyId, "conversation", conversationId] as const,
+    threads: (companyId: string) => ["harness-capture", companyId, "threads"] as const,
+    thread: (companyId: string, threadId: string) => ["harness-capture", companyId, "thread", threadId] as const,
+  },
 };
