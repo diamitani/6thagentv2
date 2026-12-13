@@ -3411,3 +3411,106 @@ span.paperclip-mention-chip[data-mention-kind="external-object"] {
 @media (max-height: 420px) {
   .agent-setup-popover { overflow-y: auto; }
 }
+
+/* Harness Capture — editorial stage. Colors live here so pages stay on tokens. */
+.harness-stage {
+  --harness-canvas: oklch(0.16 0.025 262);
+  --harness-canvas-2: oklch(0.2 0.03 262);
+  --harness-ink: oklch(0.97 0.01 240);
+  --harness-muted: oklch(0.76 0.02 250);
+  --harness-faint: oklch(0.62 0.02 255);
+  --harness-line: oklch(0.72 0.03 230 / 0.22);
+  --harness-panel: oklch(0.22 0.03 262 / 0.72);
+  --harness-accent: oklch(0.84 0.12 190);
+  --harness-accent-2: oklch(0.78 0.13 55);
+  --harness-good: oklch(0.82 0.13 155);
+  --harness-warn: oklch(0.82 0.14 75);
+  color: var(--harness-ink);
+  background: var(--harness-canvas);
+}
+.harness-mesh {
+  background:
+    radial-gradient(ellipse at 8% -10%, oklch(0.48 0.12 190 / 0.55), transparent 46%),
+    radial-gradient(ellipse at 92% 0%, oklch(0.46 0.13 48 / 0.38), transparent 42%),
+    radial-gradient(ellipse at 50% 120%, oklch(0.34 0.08 270 / 0.5), transparent 48%),
+    var(--harness-canvas);
+}
+.harness-kicker {
+  color: var(--harness-accent);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.harness-muted { color: var(--harness-muted); }
+.harness-faint { color: var(--harness-faint); }
+.harness-glass {
+  background: var(--harness-panel);
+  border: 1px solid var(--harness-line);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.06) inset;
+  backdrop-filter: blur(18px);
+}
+.harness-solid {
+  background: var(--harness-ink);
+  color: var(--harness-canvas);
+}
+.harness-ghost {
+  background: transparent;
+  color: var(--harness-ink);
+  border: 1px solid var(--harness-line);
+}
+.harness-chip {
+  border: 1px solid var(--harness-line);
+  background: oklch(0.2 0.02 262 / 0.55);
+  color: var(--harness-ink);
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.harness-chip[data-active="true"] {
+  border-color: var(--harness-accent);
+  background: oklch(0.3 0.05 190 / 0.45);
+}
+.harness-meter {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: oklch(0.3 0.02 260 / 0.8);
+  overflow: hidden;
+}
+.harness-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--harness-accent), var(--harness-accent-2));
+}
+.harness-ring-svg { width: 4.75rem; height: 4.75rem; transform: rotate(-90deg); }
+.harness-ring-track, .harness-ring-value { fill: none; stroke-width: 3; }
+.harness-ring-track { stroke: var(--harness-line); }
+.harness-ring-value { stroke: var(--harness-accent); stroke-linecap: round; }
+.harness-ring-value[data-tone="warn"] { stroke: var(--harness-warn); }
+.harness-ring-value[data-tone="good"] { stroke: var(--harness-good); }
+.harness-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(16px);
+  background: oklch(0.16 0.025 262 / 0.8);
+  border-bottom: 1px solid var(--harness-line);
+}
+.harness-input {
+  background: oklch(0.14 0.02 262 / 0.65);
+  border: 1px solid var(--harness-line);
+  color: var(--harness-ink);
+  border-radius: var(--radius-lg);
+}
+.harness-input::placeholder { color: var(--harness-faint); }
+.harness-transcript {
+  background: oklch(0.14 0.02 262 / 0.55);
+  border: 1px solid var(--harness-line);
+  border-radius: var(--radius-lg);
+}
+@keyframes harness-rise {
+  from { opacity: 0; transform: translateY(0.8rem); }
+  to { opacity: 1; transform: none; }
+}
+.harness-rise { animation: harness-rise 640ms var(--motion-ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) {
+  .harness-rise { animation: none; }
+  .harness-chip { transition: none; }
+}
