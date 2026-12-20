@@ -54,7 +54,7 @@ Vercel settings from that file:
 - Output: `ui/dist`
 - Rewrite: every path except `/api/` and `/assets/` serves `index.html`
 
-That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` is handled by `api/[...path].js`, which loads the JavaScript bundle in `server/vercel-api/`. That bundle is compiled from `server/src/vercel-api.ts` and the `@paperclipai/*` workspace packages. Workspace packages export TypeScript source for local `tsx` dev, and Vercel Node cannot load those `.ts` files at runtime.
+That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` rewrites to `api/index.js`, which loads the JavaScript bundle in `server/vercel-api/`. A plain Vercel `api/[...path]` function matches only one path segment, so the rewrite is what lets nested Harness Capture routes reach the handler. That bundle is compiled from `server/src/vercel-api.ts` and the `@paperclipai/*` workspace packages. Workspace packages export TypeScript source for local `tsx` dev, and Vercel Node cannot load those `.ts` files at runtime.
 
 The Vercel build removes `.claude` before the UI build so the function packager does not follow skill symlinks. `.claude/skills/company-creator` points at `.agents/skills/company-creator`, and `.claude/skills/paperclip` points at `skills/paperclip`.
 

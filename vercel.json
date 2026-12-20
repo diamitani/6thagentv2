@@ -5,12 +5,16 @@
   "buildCommand": "rm -rf .claude .codex .devin && pnpm --filter @paperclipai/ui build && node scripts/bundle-vercel-api.mjs",
   "outputDirectory": "ui/dist",
   "functions": {
-    "api/[...path].js": {
+    "api/index.js": {
       "includeFiles": "server/vercel-api/**",
       "excludeFiles": "{.claude/**,.agents/**,.codex/**,.devin/**,tests/**,ui/src/**,cli/**}"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
     {
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
