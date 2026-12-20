@@ -64,8 +64,9 @@ describe("Vercel hosting", () => {
   });
 
   it("ships a JavaScript API handler and keeps the company-creator skill target available", () => {
-    const handler = readFileSync(path.join(root, "api/[...path].js"), "utf8");
+    const handler = readFileSync(path.join(root, "api/index.js"), "utf8");
     expect(handler).toContain("../server/vercel-api/index.js");
+    expect(vercel.rewrites.some((rewrite) => rewrite.source === "/api/(.*)" && rewrite.destination === "/api")).toBe(true);
     const ignored = spawnSync(
       "git",
       ["check-ignore", "--no-index", ".agents/skills/company-creator/SKILL.md"],
@@ -82,7 +83,7 @@ describe("Vercel hosting", () => {
     expect(bundled.status).toBe(0);
     const entry = readFileSync(path.join(root, "server/vercel-api/index.js"), "utf8");
     expect(entry).not.toMatch(/@paperclipai\/db\/src\/.+\.ts/);
-    const { default: handler } = await import(pathToFileURL(path.join(root, "api/[...path].js")).href);
+    const { default: handler } = await import(pathToFileURL(path.join(root, "api/index.js")).href);
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
     try {
