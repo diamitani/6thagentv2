@@ -56,6 +56,8 @@ Vercel settings from that file:
 
 That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` is handled by `api/[...path].ts`, which calls `server/src/vercel-api.ts`.
 
+The API function typechecks with `api/tsconfig.json`. That config sets `typeRoots` so TypeScript 7 can find `@types/node` during the Vercel compile. The Vercel build removes `.claude` before the UI build so the function packager does not follow skill symlinks. `.claude/skills/company-creator` points at `.agents/skills/company-creator`, and `.claude/skills/paperclip` points at `skills/paperclip`.
+
 The Vercel function mounts Harness Capture and `GET /api/health`. It does not start embedded Postgres, heartbeats, or the Vite dev server. Company routes use the same authenticated actor middleware as the long-running server, so a board or agent bearer credential is required. `/landing` and `/welcome` do not call the API.
 
 Attach `6thagent.com` as a custom domain on the Vercel project. No application code reads that hostname.

@@ -54,7 +54,12 @@ diagnostics/
 .paperclip-local/
 .paperclip-runtime/
 /.idea/
-/.agents/
+/.agents/**
+# Keep the tracked company-creator skill visible. `.claude/skills/company-creator`
+# is a symlink to this directory, and Vercel drops gitignored targets.
+!/.agents/skills/
+!/.agents/skills/company-creator/
+!/.agents/skills/company-creator/**
 
 # Doc maintenance cursor
 .doc-review-cursor

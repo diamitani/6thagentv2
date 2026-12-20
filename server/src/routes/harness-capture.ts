@@ -31,7 +31,7 @@ function limitParam(value: unknown): number {
   return limit;
 }
 
-export function harnessCaptureRoutes(db: Db) {
+export function harnessCaptureRoutes(db: Db): Router {
   const router = Router();
   const capture = harnessCaptureService(db);
 
