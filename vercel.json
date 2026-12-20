@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --no-frozen-lockfile",
-  "buildCommand": "pnpm --filter @paperclipai/ui build",
+  "buildCommand": "rm -rf .claude .codex .devin && pnpm --filter @paperclipai/ui build",
   "outputDirectory": "ui/dist",
   "functions": {
     "api/[...path].ts": {

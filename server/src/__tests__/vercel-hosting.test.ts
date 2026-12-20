@@ -52,6 +52,7 @@ describe("Vercel hosting", () => {
   it("builds the UI and rewrites public and dashboard routes to the SPA shell", () => {
     expect(vercel.outputDirectory).toBe("ui/dist");
     expect(vercel.buildCommand).toContain("@paperclipai/ui build");
+    expect(vercel.buildCommand).toContain("rm -rf .claude");
     expect(matchesSpa("/landing")).toBe(true);
     expect(matchesSpa("/welcome")).toBe(true);
     expect(matchesSpa("/harness")).toBe(true);
