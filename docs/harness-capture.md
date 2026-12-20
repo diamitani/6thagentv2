@@ -50,13 +50,13 @@ The public site is a Vite single-page app. `vercel.json` at the repository root 
 Vercel settings from that file:
 
 - Install: `pnpm install --no-frozen-lockfile`
-- Build: `pnpm --filter @paperclipai/ui build`
+- Build: `pnpm --filter @paperclipai/ui build` and `node scripts/bundle-vercel-api.mjs`
 - Output: `ui/dist`
 - Rewrite: every path except `/api/` and `/assets/` serves `index.html`
 
-That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` is handled by `api/[...path].ts`, which calls `server/src/vercel-api.ts`.
+That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` is handled by `api/[...path].js`, which loads the JavaScript bundle in `server/vercel-api/`. That bundle is compiled from `server/src/vercel-api.ts` and the `@paperclipai/*` workspace packages. Workspace packages export TypeScript source for local `tsx` dev, and Vercel Node cannot load those `.ts` files at runtime.
 
-The API function typechecks with `api/tsconfig.json`. That config sets `typeRoots` so TypeScript 7 can find `@types/node` during the Vercel compile. The Vercel build removes `.claude` before the UI build so the function packager does not follow skill symlinks. `.claude/skills/company-creator` points at `.agents/skills/company-creator`, and `.claude/skills/paperclip` points at `skills/paperclip`.
+The Vercel build removes `.claude` before the UI build so the function packager does not follow skill symlinks. `.claude/skills/company-creator` points at `.agents/skills/company-creator`, and `.claude/skills/paperclip` points at `skills/paperclip`.
 
 The Vercel function mounts Harness Capture and `GET /api/health`. It does not start embedded Postgres, heartbeats, or the Vite dev server. Company routes use the same authenticated actor middleware as the long-running server, so a board or agent bearer credential is required. `/landing` and `/welcome` do not call the API.
 

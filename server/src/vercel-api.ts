@@ -1,11 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import express from "express";
-import { createDb, type Db } from "@paperclipai/db/client";
-import { errorHandler } from "./middleware/error-handler.js";
-import { actorMiddleware } from "./middleware/auth.js";
-import { harnessCaptureRoutes } from "./routes/harness-capture.js";
+import type { Express } from "express";
+import type { Db } from "@paperclipai/db/client";
 
-let appPromise: Promise<express.Express> | null = null;
+let appPromise: Promise<Express> | null = null;
 
 function databaseUrl(): string | null {
   const value = process.env.DATABASE_URL?.trim();
@@ -13,6 +10,10 @@ function databaseUrl(): string | null {
 }
 
 async function harnessApp(db: Db) {
+  const { default: express } = await import("express");
+  const { errorHandler } = await import("./middleware/error-handler.js");
+  const { actorMiddleware } = await import("./middleware/auth.js");
+  const { harnessCaptureRoutes } = await import("./routes/harness-capture.js");
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "2mb" }));
@@ -26,10 +27,10 @@ async function harnessApp(db: Db) {
   return app;
 }
 
-export function vercelApp(): Promise<express.Express> {
+export function vercelApp(): Promise<Express> {
   const url = databaseUrl();
   if (!url) return Promise.reject(new Error("DATABASE_URL is not set"));
-  appPromise ??= harnessApp(createDb(url));
+  appPromise ??= import("@paperclipai/db/client").then(({ createDb }) => harnessApp(createDb(url)));
   return appPromise;
 }
 
@@ -51,4 +52,8 @@ export async function handleVercelApi(req: IncomingMessage, res: ServerResponse)
   }
   const app = await vercelApp();
   app(req, res);
+}
+
+export default function handler(req: IncomingMessage, res: ServerResponse) {
+  return handleVercelApi(req, res);
 }

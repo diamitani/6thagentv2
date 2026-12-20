@@ -2,10 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --no-frozen-lockfile",
-  "buildCommand": "rm -rf .claude .codex .devin && pnpm --filter @paperclipai/ui build",
+  "buildCommand": "rm -rf .claude .codex .devin && pnpm --filter @paperclipai/ui build && node scripts/bundle-vercel-api.mjs",
   "outputDirectory": "ui/dist",
   "functions": {
-    "api/[...path].ts": {
+    "api/[...path].js": {
+      "includeFiles": "server/vercel-api/**",
       "excludeFiles": "{.claude/**,.agents/**,.codex/**,.devin/**,tests/**,ui/src/**,cli/**}"
     }
   },

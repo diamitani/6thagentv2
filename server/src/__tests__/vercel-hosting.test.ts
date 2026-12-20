@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, it } from "vitest";
 import { handleVercelApi } from "../vercel-api.js";
@@ -52,6 +52,7 @@ describe("Vercel hosting", () => {
   it("builds the UI and rewrites public and dashboard routes to the SPA shell", () => {
     expect(vercel.outputDirectory).toBe("ui/dist");
     expect(vercel.buildCommand).toContain("@paperclipai/ui build");
+    expect(vercel.buildCommand).toContain("bundle-vercel-api.mjs");
     expect(vercel.buildCommand).toContain("rm -rf .claude");
     expect(matchesSpa("/landing")).toBe(true);
     expect(matchesSpa("/welcome")).toBe(true);
@@ -62,18 +63,41 @@ describe("Vercel hosting", () => {
     expect(matchesSpa("/assets/index.js")).toBe(false);
   });
 
-  it("keeps the Vercel API typecheck and company-creator skill target available", () => {
-    const apiTsconfig = JSON.parse(readFileSync(path.join(root, "api/tsconfig.json"), "utf8")) as {
-      compilerOptions: { typeRoots: string[]; types: string[] };
-    };
-    expect(apiTsconfig.compilerOptions.types).toContain("node");
-    expect(apiTsconfig.compilerOptions.typeRoots).toContain("../node_modules/@types");
+  it("ships a JavaScript API handler and keeps the company-creator skill target available", () => {
+    const handler = readFileSync(path.join(root, "api/[...path].js"), "utf8");
+    expect(handler).toContain("../server/vercel-api/index.js");
     const ignored = spawnSync(
       "git",
       ["check-ignore", "--no-index", ".agents/skills/company-creator/SKILL.md"],
       { cwd: root, encoding: "utf8" },
     );
     expect(ignored.status).toBe(1);
+  });
+
+  it("bundles workspace TypeScript so the Vercel handler loads as Node ESM", async () => {
+    const bundled = spawnSync("node", ["scripts/bundle-vercel-api.mjs"], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    expect(bundled.status).toBe(0);
+    const entry = readFileSync(path.join(root, "server/vercel-api/index.js"), "utf8");
+    expect(entry).not.toMatch(/@paperclipai\/db\/src\/.+\.ts/);
+    const { default: handler } = await import(pathToFileURL(path.join(root, "api/[...path].js")).href);
+    const previous = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+    try {
+      const health = response();
+      await handler({ url: "/api/health" } as IncomingMessage, health.res);
+      expect(health.read().body).toContain("\"hosting\":\"vercel\"");
+
+      const missing = response();
+      await handler({ url: "/api/companies/co/harness-capture" } as IncomingMessage, missing.res);
+      expect(missing.res.statusCode).toBe(503);
+      expect(missing.read().body).toContain("DATABASE_URL");
+    } finally {
+      if (previous === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previous;
+    }
   });
 
   it("answers the Vercel health check without a database and refuses other API calls", async () => {
