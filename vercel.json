@@ -2,8 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --no-frozen-lockfile",
-  "buildCommand": "pnpm --filter @paperclipai/ui build",
+  "buildCommand": "pnpm --filter @paperclipai/plugin-sdk ensure-build-deps && pnpm --filter @paperclipai/paperclip-runner build:typescript && pnpm --filter @paperclipai/ui build",
   "outputDirectory": "ui/dist",
+  "functions": {
+    "api/[...path].ts": {
+      "excludeFiles": "{.claude/**,.agents/**,.codex/**,.devin/**,tests/**,docs/**,doc/**,docker/**,evals/**,ui/src/**,cli/**}"
+    }
+  },
   "rewrites": [
     {
       "source": "/((?!api/|assets/).*)",

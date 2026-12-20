@@ -50,11 +50,13 @@ The public site is a Vite single-page app. `vercel.json` at the repository root 
 Vercel settings from that file:
 
 - Install: `pnpm install --no-frozen-lockfile`
-- Build: `pnpm --filter @paperclipai/ui build`
+- Build: plugin SDK and runner TypeScript, then `pnpm --filter @paperclipai/ui build`
 - Output: `ui/dist`
 - Rewrite: every path except `/api/` and `/assets/` serves `index.html`
 
 That rewrite is what keeps `/landing`, `/welcome`, `/harness`, and `/:company/harness` on a refresh. Existing files in `ui/dist`, including hashed `/assets/*`, are served as files. `/api/*` is handled by `api/[...path].ts`, which calls `server/src/vercel-api.ts`.
+
+The API function typechecks with `api/tsconfig.json`. That config sets `typeRoots` so TypeScript 7 can find `@types/node` during the Vercel compile. `.vercelignore` keeps agent skill directories out of the function trace. `.claude/skills/company-creator` is a symlink into `.agents/skills/company-creator`, and that skill stays available if the tracer follows the link.
 
 The Vercel function mounts Harness Capture and `GET /api/health`. It does not start embedded Postgres, heartbeats, or the Vite dev server. Company routes use the same authenticated actor middleware as the long-running server, so a board or agent bearer credential is required. `/landing` and `/welcome` do not call the API.
 

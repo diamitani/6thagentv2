@@ -1,3 +1,4 @@
+/// <reference path="../server/src/types/express.d.ts" />
 import { handleVercelApi } from "../server/src/vercel-api.js";
 
 // Vercel invokes this for /api/*. Local `pnpm dev` does not load this file.

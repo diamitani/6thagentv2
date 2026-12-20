@@ -1,0 +1,19 @@
+# Agent skill links are not part of the Vercel UI or API runtime.
+# `.claude/skills/company-creator` points at `.agents/skills/company-creator`.
+# Keep the symlink target if the tracer still follows that link.
+.claude
+.codex
+.devin
+.agents/**
+!.agents/skills/company-creator
+!.agents/skills/company-creator/**
+
+# Trees the UI build and API function do not need.
+tests
+docs
+doc
+docker
+evals
+screenshots
+releases
+.github

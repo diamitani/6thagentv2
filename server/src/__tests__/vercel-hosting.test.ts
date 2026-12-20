@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,6 +59,20 @@ describe("Vercel hosting", () => {
     expect(matchesSpa("/api/health")).toBe(false);
     expect(matchesSpa("/api/companies/1/harness-capture")).toBe(false);
     expect(matchesSpa("/assets/index.js")).toBe(false);
+  });
+
+  it("keeps the Vercel API typecheck and company-creator skill target available", () => {
+    const apiTsconfig = JSON.parse(readFileSync(path.join(root, "api/tsconfig.json"), "utf8")) as {
+      compilerOptions: { typeRoots: string[]; types: string[] };
+    };
+    expect(apiTsconfig.compilerOptions.types).toContain("node");
+    expect(apiTsconfig.compilerOptions.typeRoots).toContain("../node_modules/@types");
+    const ignored = spawnSync(
+      "git",
+      ["check-ignore", "--no-index", ".agents/skills/company-creator/SKILL.md"],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(ignored.status).toBe(1);
   });
 
   it("answers the Vercel health check without a database and refuses other API calls", async () => {
