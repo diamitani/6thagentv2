@@ -50,7 +50,7 @@ The public site is a Vite single-page app. `vercel.json` at the repository root 
 Vercel settings from that file:
 
 - Install: `pnpm install --no-frozen-lockfile`
-- Build: plugin SDK and runner TypeScript, then `pnpm --filter @paperclipai/ui build`
+- Build: `pnpm --filter @paperclipai/ui build`
 - Output: `ui/dist`
 - Rewrite: every path except `/api/` and `/assets/` serves `index.html`
 

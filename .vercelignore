@@ -9,11 +9,13 @@
 !.agents/skills/company-creator/**
 
 # Trees the UI build and API function do not need.
-tests
-docs
-doc
-docker
-evals
-screenshots
-releases
-.github
+# Root-anchor these names so nested folders such as
+# packages/paperclip-runner/src/evals stay available.
+/tests
+/docs
+/doc
+/docker
+/evals
+/screenshots
+/releases
+/.github
