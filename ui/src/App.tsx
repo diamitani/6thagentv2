@@ -139,6 +139,12 @@ const ProductionCompanyActivity = lazy(() =>
 const ProductionCosts = lazy(() =>
   import("./pages/Costs.production").then((module) => ({ default: module.Costs })),
 );
+const HarnessLanding = lazy(() =>
+  import("./pages/HarnessLanding").then((module) => ({ default: module.HarnessLanding })),
+);
+const HarnessCapturePage = lazy(() =>
+  import("./pages/HarnessCapture").then((module) => ({ default: module.HarnessCapturePage })),
+);
 const ProductionOrgChart = lazy(() =>
   import("./pages/OrgChart.production").then((module) => ({ default: module.OrgChart })),
 );
@@ -154,6 +160,7 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
     <>
       <Route index element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<Dashboard />} />
+      <Route path="harness" element={<Suspense fallback={<PaperclipLoading />}><HarnessCapturePage /></Suspense>} />
       <Route path="dashboard/live" element={<DashboardLive />} />
       <Route
         path="timeline"
@@ -802,6 +809,8 @@ export function App() {
         <Route path="board-claim/:token" element={<BoardClaimPage />} />
         <Route path="cli-auth/:id" element={<CliAuthPage />} />
         <Route path="invite/:token" element={<InviteLandingPage />} />
+        <Route path="landing" element={<Suspense fallback={<PaperclipLoading />}><HarnessLanding /></Suspense>} />
+        <Route path="welcome" element={<Suspense fallback={<PaperclipLoading />}><HarnessLanding /></Suspense>} />
         <Route element={streamlinedUiLoaded ? <CloudAccessGate allowMembershipRequest /> : <PaperclipLoading />}>
           {/* The identity APIs enforce the chat rollout flag. Nonmembers cannot
               read experimental settings, but a private invitation may request membership. */}
@@ -819,6 +828,7 @@ export function App() {
           <Route path="instance/settings" element={<LegacySettingsRedirect />} />
           <Route path="instance/settings/*" element={<LegacySettingsRedirect />} />
           <Route path="companies" element={<UnprefixedBoardRedirect />} />
+          <Route path="harness" element={<UnprefixedBoardRedirect />} />
           <Route path="issues" element={<UnprefixedBoardRedirect />} />
           <Route path="tasks" element={<UnprefixedBoardRedirect />} />
           <Route path="issues/:issueId" element={<UnprefixedBoardRedirect />} />

@@ -1,3 +1,13 @@
+import {
+  harnessCaptureCategoryCreateSchema,
+  harnessCaptureCategoryPatchSchema,
+  harnessCaptureImportSchema,
+  harnessCaptureIngestSchema,
+  harnessCaptureRecategorizeSchema,
+  harnessCaptureSyncSchema,
+  harnessCaptureThreadCreateSchema,
+  harnessCaptureThreadMessageSchema,
+} from "@paperclipai/shared";
 import { experimentalApiMetadata } from "./experimental-api-metadata.js";
 import {
   experimentalApiPaths,
@@ -5286,6 +5296,131 @@ registry.registerPath({
     body: jsonBody(createCostEventSchema),
   },
   responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+const companyParams = z.object({ companyId: z.string() });
+
+registry.registerPath({
+  method: "get",
+  path: "/api/companies/{companyId}/harness-capture",
+  tags: ["harness-capture"],
+  summary: "Harness Capture dashboard",
+  request: { params: companyParams },
+  responses: { 200: r.ok(), 401: r.unauthorized, 403: r.forbidden },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/companies/{companyId}/harness-capture/conversations",
+  tags: ["harness-capture"],
+  summary: "List captured conversations",
+  request: { params: companyParams },
+  responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/companies/{companyId}/harness-capture/conversations/{conversationId}",
+  tags: ["harness-capture"],
+  summary: "Read a captured conversation",
+  request: { params: companyParams.extend({ conversationId: z.string() }) },
+  responses: { 200: r.ok(), 401: r.unauthorized, 404: r.notFound },
+});
+
+registry.registerPath({
+  method: "patch",
+  path: "/api/companies/{companyId}/harness-capture/conversations/{conversationId}",
+  tags: ["harness-capture"],
+  summary: "Set a conversation category",
+  request: {
+    params: companyParams.extend({ conversationId: z.string() }),
+    body: jsonBody(harnessCaptureCategoryPatchSchema),
+  },
+  responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized, 404: r.notFound },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/imports",
+  tags: ["harness-capture"],
+  summary: "Import a consumer chat export",
+  request: { params: companyParams, body: jsonBody(harnessCaptureImportSchema) },
+  responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/ingest",
+  tags: ["harness-capture"],
+  summary: "Ingest normalized harness conversations",
+  request: { params: companyParams, body: jsonBody(harnessCaptureIngestSchema) },
+  responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/sync",
+  tags: ["harness-capture"],
+  summary: "Sync harnesses, providers, Rostr, and Composio",
+  request: { params: companyParams, body: jsonBody(harnessCaptureSyncSchema) },
+  responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/recategorize",
+  tags: ["harness-capture"],
+  summary: "Re-categorize captured conversations",
+  request: { params: companyParams, body: jsonBody(harnessCaptureRecategorizeSchema) },
+  responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/categories",
+  tags: ["harness-capture"],
+  summary: "Create a custom conversation category",
+  request: { params: companyParams, body: jsonBody(harnessCaptureCategoryCreateSchema) },
+  responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/companies/{companyId}/harness-capture/threads",
+  tags: ["harness-capture"],
+  summary: "List Master Chat threads",
+  request: { params: companyParams },
+  responses: { 200: r.ok(), 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/threads",
+  tags: ["harness-capture"],
+  summary: "Create a Master Chat thread",
+  request: { params: companyParams, body: jsonBody(harnessCaptureThreadCreateSchema) },
+  responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/companies/{companyId}/harness-capture/threads/{threadId}",
+  tags: ["harness-capture"],
+  summary: "Read a Master Chat thread",
+  request: { params: companyParams.extend({ threadId: z.string() }) },
+  responses: { 200: r.ok(), 401: r.unauthorized, 404: r.notFound },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/companies/{companyId}/harness-capture/threads/{threadId}/messages",
+  tags: ["harness-capture"],
+  summary: "Ask the Master Chat Agent",
+  request: {
+    params: companyParams.extend({ threadId: z.string() }),
+    body: jsonBody(harnessCaptureThreadMessageSchema),
+  },
+  responses: { 200: r.ok(), 400: r.badRequest, 401: r.unauthorized, 404: r.notFound },
 });
 
 registry.registerPath({
