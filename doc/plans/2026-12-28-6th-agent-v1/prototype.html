@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>6th Agent v1 prototype</title>
+<meta name="claude:search" content="Clickable app prototype for 6th Agent, a workspace where each business gets its own AI agent org chart. Add a business from its web address, set goals, review the team, connect tools, approve a plan, then raise each department from guided to autopilot. Warm ivory and ink look with serif headings. Also called an AI company builder or agent team dashboard mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f7,#171412);--panel:light-dark(#fff,#211d1a);--soft:light-dark(#f1ede4,#2b2622);--ink:light-dark(#1c1917,#f5f1ea);--mute:light-dark(#57534e,#b8afa4);--line:light-dark(#e8e3d9,#3a332d);--br:light-dark(#7a5320,#dcae72);--side:light-dark(#1c1917,#0f0d0b);--ok:light-dark(#2f6b45,#8cc9a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:24px}h3{font-size:20px}p{margin:0}
+.m{color:var(--mute)}.s{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--br)}button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px;font-size:16px}
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);color:#f5f1ea;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.logo{font:500 24px Newsreader,Georgia,serif;padding:0 8px}
+aside select{background:#2b2622;border-color:#4a4038;color:#f5f1ea}
+nav{display:grid;gap:2px}
+nav a{color:#d6cec3;text-decoration:none;padding:10px;border-radius:8px;display:flex;justify-content:space-between;min-height:44px;align-items:center}
+nav a[aria-current]{background:#3a332d;color:#fff}nav b{background:#dcae72;color:#1c1917;border-radius:99px;padding:0 8px;font-size:13px}
+aside button{background:transparent;color:#f5f1ea;border-color:#4a4038}
+main{padding:clamp(20px,3vw,40px);max-width:1240px;width:100%;display:grid;gap:28px;align-content:start}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.li:first-of-type{border-top:0}
+.dot{width:9px;height:9px;border-radius:9px;background:var(--mute);display:inline-block;margin-inline-end:7px}.dot.w{background:var(--ok)}.dot.a{background:var(--br)}
+/* org chart */
+.org{overflow-x:auto;padding-bottom:8px}.tree{min-width:880px;display:grid;justify-items:center}
+.n{width:100%;text-align:left;padding:10px 12px;display:grid;gap:1px;line-height:1.3}.n.ceo{width:240px;background:var(--ink);color:var(--bg);text-align:center}
+.stem{width:1px;height:22px;background:var(--mute)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.col{padding:22px 6px 0;position:relative;display:grid;gap:8px;align-content:start}
+.col::before{content:"";position:absolute;top:0;left:0;right:0;border-top:1px solid var(--mute)}.col:first-child::before{left:50%}.col:last-child::before{right:50%}
+.col::after{content:"";position:absolute;top:0;left:50%;height:22px;border-left:1px solid var(--mute)}
+.col .n.x{background:var(--soft);border-color:var(--br)}.kids{display:grid;gap:6px;border-left:1px solid var(--line);margin-left:10px;padding-left:8px}.kids .n{padding:8px 10px;font-size:14px;min-height:44px}.kids .prop{border-style:dashed;color:var(--mute)}
+/* trust */
+.tr{display:grid;grid-template-columns:130px minmax(0,1fr) 300px;gap:16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:8px;padding:3px}.seg button{border:0;background:transparent;padding:4px;font-size:14px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--br)}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--br)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.draft{background:var(--soft);border-radius:8px;padding:14px;white-space:pre-line}
+label{display:grid;gap:6px;font-weight:500}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(440px,100vw);height:100%;max-height:none;margin:0 0 0 auto}dialog::backdrop{background:#0008}dialog>div{padding:24px;display:grid;gap:18px}
+@media(max-width:820px){#app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;gap:12px;padding:14px}nav{display:flex;overflow-x:auto}nav a{flex:none;gap:6px}.two{grid-template-columns:minmax(0,1fr)}.tr{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div id="app"><aside><div class="logo">6th Agent</div>
+<select id="biz" aria-label="Business"></select><nav id="nav"></nav>
+<button class="new" id="new">Add a business</button>
+<p class="s" style="color:#b8afa4;padding:0 8px">Prototype. Sample data, no real agents running.</p></aside>
+<main id="main"></main></div><dialog id="dlg"><div id="dl"></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D={
+ Marketing:['CMO',['Social media manager','Copywriter','Paid ads specialist'],['SEO specialist'],'Post on LinkedIn, send email, run ads'],
+ Sales:['Head of Sales',['Prospect researcher','Outreach writer'],['Proposal writer'],'Contact leads, update the CRM'],
+ Operations:['COO',['Project coordinator','Customer support'],['Automation builder'],'Assign work, answer customers'],
+ Technology:['CTO',['Web engineer','QA tester'],['Data analyst'],'Change the site, ship code'],
+ Finance:['CFO',['Bookkeeper'],['Forecast analyst'],'Prepare invoices, track spend'],
+ Legal:['Head of Legal',['Contract reviewer'],['Compliance checker'],'Review contracts, flag risk']};
+const mk=(name,url,goal,lv,ok)=>({name,url,goal,plan:true,tools:['Gmail','Google Drive','HubSpot'],lv:{...lv},ok:{...ok},hired:[],ap:[
+ {id:1,d:'Marketing',who:'Copywriter',t:'LinkedIn post: why small teams need an org chart for AI',why:'Supports the goal by reaching founders. First of three posts this week.',b:'Most people have ten AI tools and no team.\n\nThe tools do not talk to each other, nobody owns the result, and you are still the manager of everything. We built it the other way round: one leader per department, and each one builds the team it needs.'},
+ {id:2,d:'Sales',who:'Outreach writer',t:'Intro email to 12 researched leads',why:'Each lead matches the customer profile you approved.',b:'Subject: Quick idea for your onboarding\n\nHi, I noticed you are hiring two people for support. Here is how a small agent team could take the first reply off their plate. Worth 15 minutes?'},
+ {id:3,d:'Marketing',who:'CMO',t:'Hire an SEO specialist',hire:'SEO specialist',why:'Search is in the plan for month one and nobody on the team covers it. Adds up to $20 a month to the budget cap.',b:'Role: find search terms, brief the copywriter, report rankings weekly.\nReports to: CMO\nTools: website, search data (read only)'}]});
+const L={Marketing:1,Sales:0,Operations:1,Technology:0,Finance:0,Legal:0},K={Marketing:17,Sales:6,Operations:19,Technology:4,Finance:3,Legal:1};
+let S={b:[mk('6th Agent','6thagent.com','Get the first 10 paying customers',L,K),mk('SalesGency','salesgency.com','Book 8 discovery calls a month',{...L,Sales:1},{...K,Sales:14}),mk('Artispreneur','artispreneur.com','Grow active artist accounts',{...L,Marketing:0},{...K,Marketing:9})],i:0,w:null};
+const P=[['home','Home'],['team','Team'],['plan','Plan'],['approvals','Approvals'],['tools','Tools'],['autopilot','Autopilot']],LV=['Guided','Ask first','Autopilot'];
+const B=()=>S.b[S.i],pg=()=>{const h=location.hash.slice(1);return P.some(p=>p[0]===h)?h:'home'};
+const org=(b,pick)=>`<div class="org"><div class="tree"><button class="n ceo" data-ag="CEO|Leadership"><b>CEO</b><span class="s">Owns the goal and the plan</span></button><div class="stem"></div><div class="cols">${Object.entries(D).map(([d,[h,t,x]])=>`<div class="col"><button class="n x" data-ag="${h}|${d}"><b>${h}</b><span class="s m">${d}</span></button><div class="kids">${t.concat(b.hired.filter(r=>x.includes(r))).map(r=>`<button class="n" data-ag="${r}|${d}">${r}</button>`).join('')}${x.filter(r=>!b.hired.includes(r)).map(r=>`<button class="n prop" data-ag="${r}|${d}">${r}, suggested</button>`).join('')}</div></div>`).join('')}</div></div></div>`;
+const ap=(a,full)=>`<div class="card"><div class="row s m"><span class="dot a"></span>${a.who}, ${a.d}</div><h3>${a.t}</h3><p class="m">${a.why}</p>${full?`<div class="draft" id="d${a.id}">${esc(a.b)}</div>`:''}<div class="row">${full?`<button class="p" data-ok="${a.id}">${a.hire?'Approve hire':'Approve'}</button><button data-ed="${a.id}">Edit</button><button data-no="${a.id}">Decline</button>`:'<button class="p" data-go="approvals">Review</button>'}</div></div>`;
+const V={
+home:b=>`<div class="top"><div><h1>${b.ap.length?`${b.ap.length} ${b.ap.length>1?'things need':'thing needs'} you today`:'Nothing needs you right now'}</h1><p class="m" style="margin-top:8px">${esc(b.name)}, working toward: ${esc(b.goal)}</p></div></div>
+<div class="two"><div class="card" style="background:none;border:0;padding:0">${b.ap.slice(0,2).map(a=>ap(a)).join('')||'<div class="card"><h3>All caught up</h3><p class="m">Your team keeps working on the plan. New approvals land here.</p></div>'}${b.ap.length>2?'<button data-go="approvals">See all approvals</button>':''}</div>
+<div class="card"><h2>Working now</h2>${[['Prospect researcher','Checking 40 companies against your customer profile','w'],['Web engineer','Drafting a faster pricing page','w'],['CFO','Weekly spend report, runs Friday',''],['Contract reviewer','Waiting for a contract to review','']].map(x=>`<div class="li"><div><span class="dot ${x[2]}"></span><b>${x[0]}</b><p class="s m">${x[1]}</p></div></div>`).join('')}<div class="li"><b>AI spend this month</b><span>$38 of $100 cap</span></div></div></div>
+<div class="card"><h2>Ask your CEO</h2><div class="row"><input id="ask" aria-label="Message to CEO" placeholder="Focus on agencies this week" style="flex:1 1 240px"><button class="p" data-ask>Send</button></div><p id="rep" class="m" role="status"></p></div>`,
+team:b=>`<div class="top"><div><h1>${esc(b.name)} team</h1><p class="m" style="margin-top:8px">Every leader builds the team they need. Dashed roles are suggestions until you approve them.</p></div></div>${org(b)}`,
+plan:b=>`<div class="top"><div><h1>First 30 days</h1><p class="m" style="margin-top:8px">Goal: ${esc(b.goal)}</p></div><button data-re>Ask CEO to revise</button></div><div class="card">${[['Week 1','Agree on who the customer is and fix the home page message','CEO, CMO, CTO','Done'],['Week 2','Publish three posts and research the first 40 leads','CMO, Head of Sales','In progress'],['Week 3','Send approved outreach and answer replies within a day','Head of Sales, COO','Next'],['Week 4','Review results, cut what failed, propose next month','CEO, CFO','Next']].map(x=>`<div class="li"><div><h3>${x[0]}</h3><p>${x[1]}</p><p class="s m">${x[2]}</p></div><span class="s">${x[3]}</span></div>`).join('')}</div><p class="m" id="rep" role="status"></p>`,
+approvals:b=>`<h1>Approvals</h1>${b.ap.map(a=>ap(a,1)).join('')||'<div class="card"><h3>Nothing waiting</h3><p class="m">When an agent wants to send, post, spend or hire, it asks here first.</p></div>'}`,
+tools:b=>`<div><h1>Tools</h1><p class="m" style="margin-top:8px">Connect once per business. Agents only see tools their department needs.</p></div><div class="g">${['Gmail','Google Calendar','Google Drive','HubSpot','Slack','Stripe','Shopify','GitHub','Notion','Asana','Resend','Xero'].map(t=>{const on=b.tools.includes(t);return `<div class="card"><h3>${t}</h3><p class="s m">${on?'<span class="dot w"></span>Connected':'Not connected'}</p><button data-tool="${t}">${on?'Disconnect':'Connect'}</button></div>`}).join('')}</div>`,
+autopilot:b=>`<div><h1>Autopilot</h1><p class="m" style="margin-top:8px;max-width:68ch">Each department earns its freedom. After 20 approvals in a row with no edits, Autopilot unlocks and you decide whether to switch it on.</p></div><div class="card">${Object.entries(D).map(([d,x])=>{const n=b.ok[d];return `<div class="tr"><h3>${d}</h3><div><p class="s m">${x[3]}</p><div class="bar" style="margin:6px 0"><i style="width:${n*5}%"></i></div><p class="s">${n>=20?'Autopilot unlocked':n+' of 20 approved unchanged'}</p></div><div class="seg" role="group" aria-label="${d} level">${LV.map((l,i)=>`<button aria-pressed="${b.lv[d]===i}" data-lv="${d}|${i}" ${i===2&&n<20?'disabled title="Unlocks at 20"':''}>${l}</button>`).join('')}</div></div>`}).join('')}</div>
+<div class="two"><div class="card"><h2>What the levels mean</h2><p><b>Guided.</b> Agents draft. You approve every step.</p><p><b>Ask first.</b> Internal work runs alone. Anything a customer sees waits for you.</p><p><b>Autopilot.</b> The department acts within its limits and sends you a weekly report.</p></div><div class="card"><h2>Always asks you</h2><p>Spending above your cap</p><p>Signing or filing anything legal</p><p>Moving money or paying people</p><p>Deleting data</p><button data-stop>${b.stop?'Resume all agents':'Pause all agents'}</button><p class="s" role="status">${b.stop?'Every agent in this business is paused.':''}</p></div></div>`};
+const W=()=>{const w=S.w,n=w.s,nm=esc(w.name||'your business');return `<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`+[
+()=>`<h1>Which business needs a team?</h1><div class="card" style="max-width:640px"><label>Website<input id="w-url" value="${esc(w.url)}" placeholder="yourbusiness.com"></label><label>Business or product name<input id="w-name" value="${esc(w.name)}" placeholder="Your business"></label><p class="s m">We read the public pages to learn what you sell and who buys it. In this prototype the reading is simulated.</p></div>`,
+()=>`<h1>Here is what we learned</h1><div class="card" style="max-width:720px"><label>What ${nm} does<textarea id="w-what" rows="3">${esc(w.what)}</textarea></label><label>Main goal for the next 90 days<input id="w-goal" value="${esc(w.goal)}"></label><label>Monthly AI budget cap, in dollars<input id="w-cap" inputmode="numeric" value="${esc(w.cap)}"></label></div>`,
+()=>`<div><h1>Meet the team for ${nm}</h1><p class="m" style="margin-top:8px">Six leaders report to your CEO. Each one starts with a small team and asks before hiring more.</p></div>${org({hired:[]})}`,
+()=>`<h1>Connect a few tools</h1><div class="g">${['Gmail','Google Drive','HubSpot','Slack','Stripe','GitHub'].map(t=>`<div class="card"><h3>${t}</h3><button data-wt="${t}" aria-pressed="${w.tools.includes(t)}">${w.tools.includes(t)?'Connected':'Connect'}</button></div>`).join('')}</div><p class="m">You can skip this. Agents will draft work and wait.</p>`,
+()=>`<h1>Your CEO's plan</h1><div class="card" style="max-width:720px"><h2>${esc(w.goal)}</h2><p>Week 1: agree on the customer and fix the home page message.</p><p>Week 2: publish three posts and research 40 leads.</p><p>Week 3: send approved outreach and answer replies.</p><p>Week 4: review results and propose next month.</p><p class="m">Everything starts in Guided mode with a $${esc(w.cap)} monthly cap.</p></div>`][n]()+`<div class="row"><button data-back>${n?'Back':'Cancel'}</button><button class="p" data-next>${['Read my website','Build my team','Looks right','Write my plan','Approve and start'][n]}</button></div>`};
+const draw=()=>{const b=B(),p=pg();$('biz').innerHTML=S.b.map((x,i)=>`<option value="${i}" ${i===S.i?'selected':''}>${esc(x.name)}</option>`).join('');
+$('nav').innerHTML=P.map(([k,t])=>`<a href="#${k}" ${k===p&&!S.w?'aria-current="page"':''}>${t}${k==='approvals'&&b.ap.length?`<b>${b.ap.length}</b>`:''}</a>`).join('');$('main').innerHTML=S.w?W():V[p](b)};
+const keep=()=>{for(const k of['url','name','what','goal','cap']){const e=$('w-'+k);if(e)S.w[k]=e.value.trim()}};
+document.addEventListener('click',e=>{const t=e.target.closest('button,nav a');if(!t)return;const d=t.dataset,b=B();
+if(t.matches('nav a')){S.w=null;setTimeout(draw);return}
+if(t.id==='new'){S.w={s:0,url:'',name:'',what:'',goal:'',cap:'100',tools:[]};draw();return}
+if('back'in d){keep();S.w.s?S.w.s--:S.w=null;draw();return}
+if('next'in d){keep();const w=S.w;if(w.s===0){if(!w.url){$('w-url').focus();return}w.name=w.name||w.url.replace(/^https?:\/\/(www\.)?/,'').split(/[./]/)[0];w.what=w.what||w.name+' sells its product online to small business owners. Edit this if we got it wrong.';w.goal=w.goal||'Get 10 new customers'}
+if(w.s===4){const z=Object.fromEntries(Object.keys(D).map(k=>[k,0]));const n=mk(w.name,w.url,w.goal,z,z);n.tools=w.tools;S.b.push(n);S.i=S.b.length-1;S.w=null;location.hash='home'}else w.s++;draw();scrollTo(0,0);return}
+if(d.wt){const a=S.w.tools,i=a.indexOf(d.wt);i<0?a.push(d.wt):a.splice(i,1);draw();return}
+if(d.ag){const[r,dep]=d.ag.split('|'),x=D[dep],lead=x?.[0]===r,sug=x?.[2].includes(r)&&(S.w||!b.hired.includes(r));$('dl').innerHTML=`<div class="top"><div><h2>${r}</h2><p class="m">${dep}, reports to ${r==='CEO'?'you':lead?'CEO':x[0]}</p></div><button data-x>Close</button></div><div><h3>Job</h3><p>${r==='CEO'?'Turns your goal into a plan, splits it across departments and reports back every week.':lead?'Runs '+dep.toLowerCase()+', assigns work and proposes hires when the plan needs them.':'Does the hands-on work the '+x[0]+' assigns and hands back a finished draft.'}</p></div><div><h3>Can do</h3><p>${x?x[3]:'Assign work, propose hires, request budget'}</p></div><div><h3>Runs on</h3><p>Hermes, with memory kept separate for this business</p></div>${sug&&!S.w?`<button class="p" data-hire="${r}">Approve hire</button>`:''}`;$('dlg').showModal();return}
+if('x'in d){$('dlg').close();return}
+if(d.hire){b.hired.push(d.hire);b.ap=b.ap.filter(a=>a.hire!==d.hire);$('dlg').close()}
+if(d.ed){const q=$('d'+d.ed),a=b.ap.find(a=>a.id==d.ed);if(q.tagName==='DIV'){const x=document.createElement('textarea');x.id=q.id;x.rows=8;x.value=a.b;q.replaceWith(x);t.textContent='Save edit'}else{a.edited=a.edited||q.value!==a.b;a.b=q.value;draw()}return}
+if(d.ok||d.no){const a=b.ap.find(a=>a.id==(d.ok||d.no));if(d.ok&&a.hire)b.hired.push(a.hire);b.ok[a.d]=d.ok&&!a.edited?Math.min(20,b.ok[a.d]+1):0;b.ap=b.ap.filter(x=>x!==a)}
+if(d.tool){const i=b.tools.indexOf(d.tool);i<0?b.tools.push(d.tool):b.tools.splice(i,1)}
+if(d.lv){const[k,i]=d.lv.split('|');b.lv[k]=+i}
+if('stop'in d)b.stop=!b.stop;if(d.go){location.hash=d.go;return}
+if('ask'in d){if($('ask').value.trim()){$('rep').textContent='CEO: Got it. I will adjust the plan and send the change to Approvals.';$('ask').value=''}return}
+if('re'in d){$('rep').textContent='The CEO is revising the plan. The new version will appear in Approvals.';return}
+draw()});
+$('biz').onchange=e=>{S.i=+e.target.value;S.w=null;draw()};addEventListener('hashchange',draw);
+const start=d=>{if(d&&d.b)S=d;draw()};window.claude?.hot?.snapshot(()=>{if(S.w)keep();return S});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>

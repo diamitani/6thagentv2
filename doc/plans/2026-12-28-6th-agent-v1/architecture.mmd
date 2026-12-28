@@ -1,0 +1,18 @@
+flowchart TB
+  U["You, in the browser"] --> V["Vercel<br/>6thagent.com<br/>website + app screens"]
+  V -->|"API calls"| E
+  U <-.->|"live updates"| E
+  subgraph H["Always-on server"]
+    E["Engine (Paperclip)<br/>org chart, tasks, approvals,<br/>budgets, schedules"]
+    H1["Hermes, business A<br/>own memory and skills"]
+    H2["Hermes, business B<br/>own memory and skills"]
+    E -->|"wakes agents"| H1
+    E --> H2
+  end
+  E --> S[("Supabase Postgres<br/>all company data")]
+  H1 --> M["AI models<br/>via one gateway"]
+  H2 --> M
+  E --> G{"Tool gate<br/>allowed, ask first, blocked"}
+  G -->|"allowed or approved"| T["Gmail, HubSpot, Slack,<br/>Stripe and others"]
+  G -->|"ask first"| A["Your Approvals screen"]
+  A --> G
