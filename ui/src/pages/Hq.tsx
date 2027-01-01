@@ -15,9 +15,13 @@ const REFRESH_MS = 5000;
 
 export type HqNode = { agent: Agent; reports: HqNode[] };
 
+/** Oldest first, so every business lists its team in the order it was set up. */
+const byCreated = (a: { createdAt?: Date | string }, b: { createdAt?: Date | string }) =>
+  (new Date(a.createdAt ?? 0).getTime() || 0) - (new Date(b.createdAt ?? 0).getTime() || 0);
+
 /** Build the reporting tree. Agents whose manager is missing surface as roots. */
 export function buildHqTree(agents: Agent[]): HqNode[] {
-  const live = agents.filter((a) => a.status !== "terminated");
+  const live = agents.filter((a) => a.status !== "terminated").sort(byCreated);
   const nodes = new Map<string, HqNode>(live.map((agent) => [agent.id, { agent, reports: [] }]));
   const roots: HqNode[] = [];
   for (const node of nodes.values()) {
@@ -176,7 +180,7 @@ export function Hq() {
   const { companies } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const [selected, setSelected] = useState<{ companyId: string; agentId: string } | null>(null);
-  const active = useMemo(() => companies.filter((c) => c.status !== "archived"), [companies]);
+  const active = useMemo(() => companies.filter((c) => c.status !== "archived").sort(byCreated), [companies]);
 
   useEffect(() => setBreadcrumbs([{ label: "HQ" }]), [setBreadcrumbs]);
 
