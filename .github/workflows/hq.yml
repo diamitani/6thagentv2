@@ -30,4 +30,6 @@ jobs:
         if: always()
         with:
           name: hq-screenshots
-          path: tests/e2e/test-results/
+          path: |
+            test-results/hq-shots/
+            tests/e2e/test-results/
