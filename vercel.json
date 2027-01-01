@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "git": { "deploymentEnabled": { "hq-one-screen": false } },
   "installCommand": "pnpm install --no-frozen-lockfile",
   "buildCommand": "rm -rf .claude .codex .devin && pnpm --filter @paperclipai/ui build && node scripts/bundle-vercel-api.mjs",
   "outputDirectory": "ui/dist",

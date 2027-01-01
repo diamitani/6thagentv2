@@ -27,6 +27,7 @@ export type AgentStatus = (typeof AGENT_STATUSES)[number];
 export const AGENT_ADAPTER_TYPES = [
   "process",
   "http",
+  "rostr",
   "claude_local",
   "codex_local",
   "paperclip_runner",
@@ -1505,6 +1506,7 @@ export const WORKSPACE_OVERVIEW_LINKED_ISSUE_LIMIT = 4;
  */
 export const PLUGIN_RESERVED_COMPANY_ROUTE_SEGMENTS = [
   "dashboard",
+  "hq",
   "onboarding",
   "companies",
   "company",

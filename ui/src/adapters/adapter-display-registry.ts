@@ -151,6 +151,11 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     icon: Cpu,
     comingSoon: true,
   },
+  rostr: {
+    label: "Rostr",
+    description: "Runs on the Rostr runtime",
+    icon: Cpu,
+  },
   http: {
     label: "HTTP",
     description: "Internal HTTP adapter",
