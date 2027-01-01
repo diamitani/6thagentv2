@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 test("HQ shows every business and its org on one screen", async ({ page, baseURL }) => {
   test.setTimeout(240_000);
-  const seed = path.resolve(import.meta.dirname, "../../scripts/seed-hq.mjs");
+  const seed = path.resolve(import.meta.dirname, "../../scripts/hq-setup.mjs");
   const run = () => execFileSync("node", [seed], { env: { ...process.env, PAPERCLIP_API_URL: baseURL }, encoding: "utf8" });
   console.log(run());
   // A second run must not add anyone.
