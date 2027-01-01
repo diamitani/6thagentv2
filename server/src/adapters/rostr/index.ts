@@ -6,6 +6,7 @@ import { execute } from "./execute.js";
 export const rostrAdapter: ServerAdapterModule = {
   type: "rostr",
   runtimeToolDelivery: "invocation_context",
+  supportsLocalAgentJwt: true,
   execute,
   async testEnvironment(ctx) {
     const config = parseObject(ctx.config);

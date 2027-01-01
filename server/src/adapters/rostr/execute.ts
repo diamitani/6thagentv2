@@ -1,6 +1,7 @@
 import type { AdapterExecutionContext, AdapterExecutionResult } from "../types.js";
 import { asNumber, asString, parseObject } from "../utils.js";
 import { guardedHttpAdapterFetch } from "../http/remote-fetch.js";
+import { buildPaperclipEnv } from "@paperclipai/adapter-utils/server-utils";
 
 type RostrEvent = {
   type?: string;
@@ -40,6 +41,32 @@ export function buildRostrInput(agent: { name: string }, context: Record<string,
   return task
     ? `You are ${agent.name}.\n\n${task}`
     : `You are ${agent.name}. There is no assigned task. Reply with a one line status.`;
+}
+
+/**
+ * Post the answer on the task and hand it back to whoever asked for it. Without
+ * this the task stays open and the server keeps waking the agent to finish it.
+ */
+export async function handBack(ctx: AdapterExecutionContext, reply: string): Promise<void> {
+  const issueId = asString(ctx.context.issueId, "");
+  if (!issueId || !ctx.authToken) return;
+  const url = `${buildPaperclipEnv(ctx.agent).PAPERCLIP_API_URL}/api/issues/${issueId}`;
+  const headers = {
+    "content-type": "application/json",
+    authorization: `Bearer ${ctx.authToken}`,
+    "x-paperclip-run-id": ctx.runId,
+  };
+  const current = await fetch(url, { headers });
+  if (!current.ok) return;
+  const owner = ((await current.json()) as { createdByUserId?: string | null }).createdByUserId;
+  const patch = (body: Record<string, unknown>) =>
+    fetch(url, { method: "PATCH", headers, body: JSON.stringify({ ...body, comment: reply }) });
+  if (owner) {
+    const review = await patch({ status: "in_review", assigneeAgentId: null, assigneeUserId: owner });
+    if (review.ok) return;
+  }
+  const done = await patch({ status: "done" });
+  if (!done.ok) await ctx.onLog("stderr", `Could not close the task (status ${done.status}).\n`);
 }
 
 export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExecutionResult> {
@@ -87,6 +114,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     if (error) return fail(error.error ?? error.text ?? "Rostr run reported an error.");
     const reply = rostrReply(events);
     if (!reply) return fail("Rostr returned no reply.");
+    await handBack(ctx, reply).catch((err) => ctx.onLog("stderr", `Could not close the task: ${String(err)}\n`));
     return { exitCode: 0, signal: null, timedOut: false, summary: reply, resultJson: { summary: reply } };
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
