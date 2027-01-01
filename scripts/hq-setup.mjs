@@ -30,7 +30,7 @@ for (const business of businesses) {
   async function employee(name, role, title, reportsTo, capabilities) {
     const found = existing.find((a) => a.name === name && (a.reportsTo ?? null) === reportsTo);
     if (found) return found;
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const result = await api(`/companies/${company.id}/agent-hires`, {
       name,
       role,
@@ -38,7 +38,7 @@ for (const business of businesses) {
       reportsTo,
       capabilities,
       adapterType: "rostr",
-      adapterConfig: { project: business.toLowerCase(), rostrAgent: slug },
+      adapterConfig: { project: `hq-${business.toLowerCase()}`, rostrAgent: slug },
       runtimeConfig: { heartbeat: { enabled: false } },
     });
     const agent = result.agent ?? result;

@@ -2,7 +2,24 @@ import type { AdapterExecutionContext, AdapterExecutionResult } from "../types.j
 import { asNumber, asString, parseObject } from "../utils.js";
 import { guardedHttpAdapterFetch } from "../http/remote-fetch.js";
 
-type RostrEvent = { type?: string; text?: string; error?: string; runId?: string };
+type RostrEvent = {
+  type?: string;
+  text?: string;
+  error?: string;
+  runId?: string;
+  data?: { tasks?: Array<{ title?: string; status?: string; output?: string }> };
+};
+
+/** The agent's answer: its voice reply, else the finished task outputs from the run record. */
+export function rostrReply(events: RostrEvent[]): string {
+  const reply = [...events].reverse().find((e) => e.type === "reply" && e.text)?.text;
+  if (reply) return reply;
+  const tasks = events.find((e) => e.type === "done")?.data?.tasks ?? [];
+  return tasks
+    .filter((t) => t.status === "done" && t.output)
+    .map((t) => `${t.title ?? "Task"}\n${t.output}`)
+    .join("\n\n");
+}
 
 /** Parse a complete ROSTR server-sent-event body into its JSON events. */
 export function parseRostrEvents(body: string): RostrEvent[] {
@@ -49,7 +66,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   };
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), asNumber(config.timeoutSec, 300) * 1000);
+  const timer = setTimeout(() => controller.abort(), asNumber(config.timeoutSec, 1800) * 1000);
   try {
     ctx.onDispatch?.();
     const res = await guardedHttpAdapterFetch(new URL(`${baseUrl}/api/v1/run`), {
@@ -57,7 +74,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       headers,
       body: JSON.stringify({ project_id: project, agent: rostrAgent, input: buildRostrInput(agent, context) }),
       signal: controller.signal,
-    });
+    }, { responseTimeoutMs: asNumber(config.timeoutSec, 1800) * 1000 });
     const body = await res.text();
     if (!res.ok) return fail(`Rostr run failed with status ${res.status}: ${body.slice(0, 300)}`);
 
@@ -68,7 +85,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     }
     const error = events.find((event) => event.type === "error");
     if (error) return fail(error.error ?? error.text ?? "Rostr run reported an error.");
-    const reply = [...events].reverse().find((e) => (e.type === "reply" || e.type === "done") && e.text)?.text;
+    const reply = rostrReply(events);
     if (!reply) return fail("Rostr returned no reply.");
     return { exitCode: 0, signal: null, timedOut: false, summary: reply, resultJson: { summary: reply } };
   } catch (err) {

@@ -162,7 +162,8 @@ function AgentPanel({ board, agent, onClose }: { board: Board; agent: Agent; onC
               name: report.trim(),
               reportsTo: agent.id,
               adapterType: agent.adapterType,
-              adapterConfig: {},
+              // A new hire runs on their manager's Rostr profile until they get their own.
+              adapterConfig: agent.adapterType === "rostr" ? agent.adapterConfig : {},
             });
             setReport("");
           }, "Added to the team");

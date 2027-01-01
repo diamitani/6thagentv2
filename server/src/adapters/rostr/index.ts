@@ -31,7 +31,7 @@ Adapter: rostr (runs the agent on a ROSTR platform API, POST /api/v1/run)
 - url (string): ROSTR base URL. Defaults to ROSTR_API_URL on the server.
 - project (string, required): ROSTR project id (projects/<id>/project.json)
 - rostrAgent (string, required): agent id inside that project
-- timeoutSec (number): default 300
+- timeoutSec (number): default 1800
 
 Auth: ROSTR_API_KEY on the server, sent only to the ROSTR_API_URL host.
 `,
