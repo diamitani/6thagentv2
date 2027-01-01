@@ -44,29 +44,23 @@ export function buildRostrInput(agent: { name: string }, context: Record<string,
 }
 
 /**
- * Post the answer on the task and hand it back to whoever asked for it. Without
- * this the task stays open and the server keeps waking the agent to finish it.
+ * Post the answer on the task and close it. Without this the task stays open and
+ * the server keeps waking the agent to finish it. The owner is not given the task
+ * back mid-run: reassigning it cancels the run that is delivering the answer.
  */
 export async function handBack(ctx: AdapterExecutionContext, reply: string): Promise<void> {
   const issueId = asString(ctx.context.issueId, "");
   if (!issueId || !ctx.authToken) return;
-  const url = `${buildPaperclipEnv(ctx.agent).PAPERCLIP_API_URL}/api/issues/${issueId}`;
-  const headers = {
-    "content-type": "application/json",
-    authorization: `Bearer ${ctx.authToken}`,
-    "x-paperclip-run-id": ctx.runId,
-  };
-  const current = await fetch(url, { headers });
-  if (!current.ok) return;
-  const owner = ((await current.json()) as { createdByUserId?: string | null }).createdByUserId;
-  const patch = (body: Record<string, unknown>) =>
-    fetch(url, { method: "PATCH", headers, body: JSON.stringify({ ...body, comment: reply }) });
-  if (owner) {
-    const review = await patch({ status: "in_review", assigneeAgentId: null, assigneeUserId: owner });
-    if (review.ok) return;
-  }
-  const done = await patch({ status: "done" });
-  if (!done.ok) await ctx.onLog("stderr", `Could not close the task (status ${done.status}).\n`);
+  const res = await fetch(`${buildPaperclipEnv(ctx.agent).PAPERCLIP_API_URL}/api/issues/${issueId}`, {
+    method: "PATCH",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${ctx.authToken}`,
+      "x-paperclip-run-id": ctx.runId,
+    },
+    body: JSON.stringify({ status: "done", comment: reply }),
+  });
+  if (!res.ok) await ctx.onLog("stderr", `Could not close the task (status ${res.status}).\n`);
 }
 
 export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExecutionResult> {
